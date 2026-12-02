@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot release job: roles, migrations, grants, seed-if-empty. Only this service
+  # receives DB_URL_MIGRATOR and the superuser URL.
+  release:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      ADMIN_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DB_URL_MIGRATOR: ${DB_URL_MIGRATOR:?set DB_URL_MIGRATOR in .env}
+      LAB_MIGRATOR_PASSWORD: ${LAB_MIGRATOR_PASSWORD:?}
+      LAB_APP_PASSWORD: ${LAB_APP_PASSWORD:?}
+      LAB_LEARNER_RO_PASSWORD: ${LAB_LEARNER_RO_PASSWORD:?}
+      LAB_REFERENCE_RO_PASSWORD: ${LAB_REFERENCE_RO_PASSWORD:?}
+      LAB_MAINTENANCE_PASSWORD: ${LAB_MAINTENANCE_PASSWORD:?}
+    command:
+      - sh
+      - -ec
+      - |
+        /db/bootstrap/apply.sh roles
+        alembic upgrade head
+        /db/bootstrap/apply.sh grants
+        python -m app.case.seed
+
+  # Exactly one worker in one replica (in-process rate limiter and reveal cache).
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      release:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:?set APP_ENV in .env}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS in .env}
+      AI_PROSECUTOR_ENABLED: ${AI_PROSECUTOR_ENABLED:-false}
+      MAX_QUERY_CHARS: ${MAX_QUERY_CHARS:-20000}
+      DB_URL_APP: ${DB_URL_APP:?}
+      DB_URL_LEARNER_RO: ${DB_URL_LEARNER_RO:?}
+      DB_URL_REFERENCE_RO: ${DB_URL_REFERENCE_RO:?}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Serves the built SPA and proxies /api to api on the same origin.
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:

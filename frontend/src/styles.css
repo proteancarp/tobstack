@@ -1,0 +1,67 @@
+/*
+ * Colour tokens and WCAG 2.x contrast ratios (computed from relative luminance).
+ * Text needs >= 4.5:1 (AA); focus rings, borders and other UI components need >= 3:1.
+ *   text    #1a1a1a on #ffffff 17.4   on #eef4ff 15.8   on #fff0f0 15.7
+ *   link    #0b4fb3 on #ffffff  7.5   on #eef4ff  6.8
+ *   muted   #595959 on #ffffff  7.0   on #eef4ff  6.3
+ *   error   #a40000 on #ffffff  8.1   on #fff0f0  7.4
+ *   border  #767676 on #ffffff  4.5   (UI component, needs 3)
+ *   focus   #0b4fb3 on #ffffff  7.5   on #eef4ff  6.8 (needs 3); white halo keeps it visible on dark areas
+ * Status and outcome are always given as text (e.g. "Outcome: timeout", "Error:" prefix), never colour alone.
+ */
+:root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.5; color: #1a1a1a; background: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow-wrap: anywhere; }
+main, .site-header, .site-footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+main:focus, h2:focus { outline: none; }
+a { color: #0b4fb3; }
+:focus-visible { outline: 3px solid #0b4fb3; outline-offset: 2px; box-shadow: 0 0 0 5px #fff; }
+.skip-link { position: absolute; left: -999px; top: 0; }
+.skip-link:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; z-index: 10; }
+.stage-nav { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; }
+.stage-nav a { display: inline-block; padding: .25rem .25rem; }
+.stage-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+.stage-locked, .muted { color: #595959; }
+.notice { border: 2px solid #0b4fb3; background: #eef4ff; padding: .5rem 1rem; border-radius: 4px; }
+.notice.error { border-color: #a40000; background: #fff0f0; }
+.notice.error::before { content: "Error: "; font-weight: 700; color: #a40000; }
+.figure { font-size: 2rem; font-weight: 700; margin: 0; }
+.table-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 1.5rem; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 0; }
+th, td { border: 1px solid #767676; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.site-footer { border-top: 1px solid #767676; margin-top: 2rem; font-size: .9rem; }
+.sql-editor { border: 1px solid #767676; border-radius: 4px; max-width: 100%; overflow: hidden; }
+.sql-editor .cm-editor { min-height: 10rem; }
+.sql-editor .cm-editor.cm-focused { outline: 3px solid #0b4fb3; outline-offset: 2px; }
+.audit { border-left: 4px solid #0b4fb3; padding-left: 1rem; }
+button { font: inherit; padding: .4rem .8rem; min-height: 2.25rem; }
+select, input, textarea { font: inherit; max-width: 100%; }
+pre { overflow-x: auto; max-width: 100%; }
+
+/* Reasoning graph (the canvas scrolls/pans inside its own container) */
+.rf-wrap { height: 380px; max-width: 100%; overflow: hidden; border: 1px solid #767676; margin: 0.5rem 0; }
+.rf-node { width: 220px; }
+.rf-node-button {
+  display: flex; flex-direction: column; gap: 0.2rem; width: 100%; min-height: 90px;
+  text-align: left; padding: 0.4rem; cursor: pointer; color: #1a1a1a;
+}
+.rf-node.selected .rf-node-button { border-width: 3px; }
+.rf-node-button:focus-visible, .node-list button:focus-visible { outline: 3px solid #0b4fb3; outline-offset: 2px; box-shadow: 0 0 0 5px #fff; }
+.side-panel { border: 1px solid #767676; padding: 0.75rem; margin-top: 1rem; }
+.side-panel textarea, form textarea { width: 100%; max-width: 40rem; }
+
+/* Tablet (>= 768px) and below: keep content in the viewport width */
+@media (max-width: 60rem) {
+  main, .site-header, .site-footer { padding: .75rem; }
+  .figure { font-size: 1.75rem; }
+}
+@media (max-width: 48rem) {
+  .stage-nav { gap: .25rem .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print { .no-print, nav, button, form { display: none !important; } }
+.rf-node-button { pointer-events: all; } /* React Flow disables pointer events on non-draggable nodes */

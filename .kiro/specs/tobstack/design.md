@@ -2,7 +2,7 @@
 
 ## Overview
 
-The SQL Investigation Lab is a hosted single-page application in which a learner investigates a single incident ("Vanishing Ledger Cents") by running real, learner-written SQL against a fixed dataset, recording hypotheses and evidence, receiving deterministic rule-based audit feedback and AI-or-scripted challenges, and submitting a root-cause report before unlocking a transfer challenge. There are no user accounts; all state is keyed by an anonymous, server-issued session.
+tobStack is a hosted single-page application in which a learner investigates a single incident ("Vanishing Ledger Cents") by running real, learner-written SQL against a fixed dataset, recording hypotheses and evidence, receiving deterministic rule-based audit feedback and AI-or-scripted challenges, and submitting a root-cause report before unlocking a transfer challenge. There are no user accounts; all state is keyed by an anonymous, server-issued session.
 
 The system has three deployable parts:
 
@@ -1080,7 +1080,7 @@ For any combination of execution outcome and result shape, `classify_transfer` r
 
 The strategy separates pure logic, tested with Hypothesis, from database behaviour, tested with focused example-based integration tests. The database is **not** exercised inside Hypothesis loops.
 
-**Property-based tests (Hypothesis, at least 100 iterations each, pure logic only; one test per property marked PBT).** Targets: Validator and Auditor on generated SQL/ASTs (template-based generators that fill in fragments, because arbitrary text mostly fails to parse and adds no coverage); level derivation; transfer classification and comparison; report evaluation; Prosecutor context builder; AI response validator; rate limiter with an injected fake clock; row-cap function; Dataset generator invariants and the Python Reference_Computation; Minor_Units arithmetic. Services that need persistence are tested against in-memory fake repositories in these tests. Each test carries a tag comment `Feature: sql-investigation-lab, Property N: <property text>`.
+**Property-based tests (Hypothesis, at least 100 iterations each, pure logic only; one test per property marked PBT).** Targets: Validator and Auditor on generated SQL/ASTs (template-based generators that fill in fragments, because arbitrary text mostly fails to parse and adds no coverage); level derivation; transfer classification and comparison; report evaluation; Prosecutor context builder; AI response validator; rate limiter with an injected fake clock; row-cap function; Dataset generator invariants and the Python Reference_Computation; Minor_Units arithmetic. Services that need persistence are tested against in-memory fake repositories in these tests. Each test carries a tag comment `Feature: tobstack, Property N: <property text>`.
 
 **Integration tests (pytest + real PostgreSQL in Docker via testcontainers or docker-compose; example-based, one run per case):**
 - Role grants and denied operations per role (`lab_learner_ro`: no `app` access, no `CREATE`/`TEMP`, no writes; `lab_app`: no `UPDATE`/`DELETE` except `sessions.last_active_at`, no `case_data`; `lab_reference_ro`: read only; `lab_maintenance`: only the purge function).

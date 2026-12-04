@@ -4,7 +4,7 @@ Playwright smoke tests that run against the Docker Compose stack (postgres, rele
 
 ## One-time setup
 
-1. Copy `.env.example` to `.env` in the repository root and fill in every value. `.env` is gitignored; never commit it.
+1. Create `.env` in the repository root with every variable listed in the root `README.md` (Local setup). `.env` is gitignored; never commit it.
    - Generate each password yourself, for example `openssl rand -hex 16`.
    - Inside compose the database host is `postgres`, for example
      `DB_URL_APP=postgresql://lab_app:<LAB_APP_PASSWORD>@postgres:5432/<POSTGRES_DB>`. Use the matching role passwords.

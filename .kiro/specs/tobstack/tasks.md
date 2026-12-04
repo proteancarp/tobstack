@@ -1,4 +1,4 @@
-# Implementation Plan: SQL Investigation Lab
+# Implementation Plan: tobStack
 
 ## Overview
 

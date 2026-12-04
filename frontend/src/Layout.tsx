@@ -17,7 +17,7 @@ export default function Layout() {
   useEffect(() => {
     const stage = STAGES.find((s) => s.path === pathname);
     const name = stage ? stage.label : "Page";
-    document.title = `${name} - SQL Investigation Lab`;
+    document.title = `${name} - tobStack`;
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -37,7 +37,7 @@ export default function Layout() {
     <>
       <a className="skip-link" href="#main">Skip to main content</a>
       <header className="site-header">
-        <h1>SQL Investigation Lab</h1>
+        <h1>tobStack</h1>
         <nav aria-label="Stages">
           <ul className="stage-nav">
             {STAGES.map((s) => (

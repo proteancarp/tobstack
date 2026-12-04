@@ -1,19 +1,12 @@
+# Local environment files. None are tracked, including .env.example.
 .env
-.venv/
-__pycache__/
-.pytest_cache/
-.hypothesis/
-node_modules/
-dist/
-playwright-report/
-test-results/
-*.tsbuildinfo
-
-# Local environment files (keep the template tracked)
 .env.*
-!.env.example
 .envrc
 .envrc.*
+
+# Local secret directories
+.secrets/
+secrets/
 
 # Private keys and credential files
 *.pem
@@ -22,29 +15,54 @@ test-results/
 *.pfx
 *.keystore
 *.jks
-id_rsa
-id_rsa.*
-id_dsa
-id_dsa.*
-id_ecdsa
-id_ecdsa.*
-id_ed25519
-id_ed25519.*
-!*.pub
-credentials.json
-service-account*.json
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
 *.secret
 .pgpass
 .netrc
 
-# Local secret and cloud credential directories
-.secrets/
-secrets/
+# Cloud service-account and credential JSON files
+credentials.json
+*-credentials.json
+service-account*.json
+*-service-account*.json
+gcp-key*.json
 .aws/
 .gcloud/
 .azure/
 .kube/
 .docker/config.json
 
-# Local editor settings
+# Python virtual environments, caches and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+*.egg-info/
+
+# Node dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test reports and generated artefacts
+playwright-report/
+test-results/
+blob-report/
+coverage/
+*.log
+
+# Local editor and OS files
 .vscode/
+.idea/
+.DS_Store

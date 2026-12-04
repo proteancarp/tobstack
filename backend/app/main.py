@@ -113,7 +113,7 @@ def create_app(
             for pool in owned:
                 await pool.close()
 
-    app = FastAPI(title="SQL Investigation Lab", docs_url=None, redoc_url=None,
+    app = FastAPI(title="tobStack", docs_url=None, redoc_url=None,
                   lifespan=lifespan)
 
     def security_config():

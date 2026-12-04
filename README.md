@@ -1,8 +1,8 @@
-# tobstack: SQL Investigation Lab
+# tobStack
 
 A hosted single-page app where a learner investigates one incident ("Vanishing Ledger Cents") by running real SQL against a fixed dataset. The learner records hypotheses and evidence, gets deterministic rule-based audit feedback and scripted (or, optionally, AI) challenges, submits a root-cause report, and then unlocks a transfer challenge. There are no user accounts. State is keyed by an anonymous, server-issued session cookie.
 
-The spec lives in `.kiro/specs/sql-investigation-lab/` (requirements, design, tasks).
+The spec lives in `.kiro/specs/tobstack/` (requirements, design, tasks).
 
 ## Architecture
 
@@ -13,11 +13,7 @@ The spec lives in `.kiro/specs/sql-investigation-lab/` (requirements, design, ta
 
 ## Local setup
 
-1. Copy the environment template and fill in every value. `.env` is gitignored. Never commit it.
-
-   ```sh
-   cp .env.example .env
-   ```
+1. Create a `.env` file in the repository root and set every variable in the table below, one `NAME=value` per line. No template is committed. `.env` and every other `.env*` file are gitignored. Never commit them.
 
    | Variable | Format |
    |---|---|
